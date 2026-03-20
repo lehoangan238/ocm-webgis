@@ -54,7 +54,7 @@ const LAYER_DRAW_POINTS = "draw-points";
 
 const MAP_CENTER: LngLatLike = [106.6521, 11.1836];
 const MAP_ZOOM = 17;
-const USE_MOCK_DATA = true;
+const USE_MOCK_DATA = false;
 const DAILY_CHECK_STORAGE_KEY = "webgis.daily-checks.v1";
 
 const emptyForm: DrawForm = {
@@ -1546,14 +1546,14 @@ export default function WebGisApp() {
   const panelTitle = panelMode === "CREATE" ? "Tạo khu vực mới" : selectedItem?.ma_so_khoan || "Thông tin khu vực";
 
   return (
-    <div className="page-root">
-      <div ref={mapContainerRef} id="map" />
+    <div className="page-root" aria-busy={loading}>
+      <div ref={mapContainerRef} id="map" role="region" aria-label="Bản đồ khu vực" />
 
-      <div id="loadingOverlay" style={{ opacity: loading ? 1 : 0 }}>
+      <div id="loadingOverlay" style={{ opacity: loading ? 1 : 0 }} role="status" aria-live="polite">
         Đang tải dữ liệu...
       </div>
 
-      <div id="toast-container">
+      <div id="toast-container" role="status" aria-live="polite" aria-atomic="true">
         {toasts.map((toast) => (
           <div key={toast.id} className="toast">
             {toast.message}
@@ -1568,13 +1568,15 @@ export default function WebGisApp() {
             placeholder="Tìm mã khu, họ tên, mã NV, tổ..."
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
+            aria-label="Tìm kiếm khu vực"
           />
           {searchResults.length > 0 && (
-            <div className="search-results">
+            <div className="search-results" role="listbox" aria-label="Kết quả tìm kiếm">
               {searchResults.map((item) => (
                 <button
                   key={item.id}
                   className="search-item"
+                  type="button"
                   onClick={() => {
                     selectItem(item, true);
                     setSearchText("");
@@ -1593,6 +1595,7 @@ export default function WebGisApp() {
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
           title="Ngày kiểm tra"
+          aria-label="Ngày kiểm tra"
         />
 
         <input
@@ -1601,6 +1604,7 @@ export default function WebGisApp() {
           value={selectedMonth}
           onChange={(e) => setSelectedMonth(e.target.value)}
           title="Báo cáo tháng"
+          aria-label="Tháng báo cáo"
         />
 
         <select
@@ -1608,6 +1612,7 @@ export default function WebGisApp() {
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
           title="Lọc theo trạng thái"
+          aria-label="Lọc theo trạng thái"
         >
           <option value="ALL">Tất cả trạng thái</option>
           <option value="CHUA_KIEM_TRA">Chưa kiểm tra</option>
@@ -1620,6 +1625,7 @@ export default function WebGisApp() {
           value={reportKhuKey}
           onChange={(e) => setReportKhuKey(e.target.value)}
           title="Chọn khu in báo cáo"
+          aria-label="Chọn khu để in báo cáo"
         >
           {reportKhuOptions.map((item) => (
             <option key={item.key} value={item.key}>
@@ -1628,48 +1634,48 @@ export default function WebGisApp() {
           ))}
         </select>
 
-        <button className="control-btn" onClick={() => void fetchData()}>
+        <button className="control-btn" type="button" onClick={() => void fetchData()}>
           Làm mới
         </button>
 
-        <button className="control-btn" onClick={printDailyReport}>
+        <button className="control-btn" type="button" onClick={printDailyReport}>
           In báo cáo ngày
         </button>
 
-        <button className="control-btn" onClick={printMonthlyReport}>
+        <button className="control-btn" type="button" onClick={printMonthlyReport}>
           In báo cáo tháng
         </button>
 
-        <button className="control-btn" onClick={fitAllVisible}>
+        <button className="control-btn" type="button" onClick={fitAllVisible}>
           Toàn khu
         </button>
 
-        <button className="control-btn" onClick={() => setIsSatellite((prev) => !prev)}>
+        <button className="control-btn" type="button" onClick={() => setIsSatellite((prev) => !prev)}>
           {isSatellite ? "Bản đồ" : "Vệ tinh"}
         </button>
 
-        <button className="control-btn" onClick={() => setModeAction("DRAW")}>
+        <button className="control-btn" type="button" onClick={() => setModeAction("DRAW")}>
           Vẽ vùng
         </button>
 
-        <button className="control-btn" onClick={() => setModeAction("EDIT")}>
+        <button className="control-btn" type="button" onClick={() => setModeAction("EDIT")}>
           Sửa vùng
         </button>
 
         {mode === "DRAW" && (
-          <button className="control-btn" onClick={undoDraw}>
+          <button className="control-btn" type="button" onClick={undoDraw}>
             Hoàn tác
           </button>
         )}
 
         {mode === "DRAW" && (
-          <button className="control-btn btn-primary" onClick={finishDraw}>
+          <button className="control-btn btn-primary" type="button" onClick={finishDraw}>
             Xong
           </button>
         )}
 
         {mode === "EDIT" && editCoords.length > 0 && (
-          <button className="control-btn btn-warning" onClick={() => void finishEdit()}>
+          <button className="control-btn btn-warning" type="button" onClick={() => void finishEdit()}>
             Lưu sửa
           </button>
         )}
@@ -1696,6 +1702,8 @@ export default function WebGisApp() {
               <button
                 key={item.key}
                 className={`legend-item ${hidden ? "legend-item-hidden" : ""}`}
+                type="button"
+                aria-pressed={!hidden}
                 onClick={() => {
                   setHiddenKhuKeys((prev) =>
                     prev.includes(item.key) ? prev.filter((k) => k !== item.key) : [...prev, item.key],
@@ -1730,7 +1738,7 @@ export default function WebGisApp() {
           <h3 id="panelTitle" className="panel-title">
             {panelTitle}
           </h3>
-          <button className="panel-close" onClick={() => setPanelOpen(false)}>
+          <button className="panel-close" type="button" aria-label="Đóng panel" onClick={() => setPanelOpen(false)}>
             x
           </button>
         </div>
@@ -1761,13 +1769,13 @@ export default function WebGisApp() {
               </div>
 
               <div className="status-actions">
-                <button className="status-btn status-gray" onClick={() => setSelectedStatus("CHUA_KIEM_TRA")}>
+                <button className="status-btn status-gray" type="button" onClick={() => setSelectedStatus("CHUA_KIEM_TRA")}>
                   Chưa kiểm tra
                 </button>
-                <button className="status-btn status-green" onClick={() => setSelectedStatus("DAT")}>
+                <button className="status-btn status-green" type="button" onClick={() => setSelectedStatus("DAT")}>
                   Đạt
                 </button>
-                <button className="status-btn status-red" onClick={() => setSelectedStatus("CHUA_DAT")}>
+                <button className="status-btn status-red" type="button" onClick={() => setSelectedStatus("CHUA_DAT")}>
                   Chưa đạt
                 </button>
               </div>
@@ -1798,6 +1806,7 @@ export default function WebGisApp() {
                   type="file"
                   accept="image/*,application/pdf"
                   style={{ width: "100%", marginBottom: 10, fontSize: 12 }}
+                  aria-label="Tải lên biên bản"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) {
@@ -1812,7 +1821,7 @@ export default function WebGisApp() {
                   </p>
                 )}
 
-                <button className="upload-btn" onClick={() => setModeAction("EDIT")}>
+                <button className="upload-btn" type="button" onClick={() => setModeAction("EDIT")}>
                   Chỉnh sửa ranh giới
                 </button>
               </div>
@@ -1831,30 +1840,35 @@ export default function WebGisApp() {
                   placeholder="Mã số khoán"
                   value={drawForm.ma_so_khoan}
                   onChange={(e) => setDrawForm((prev) => ({ ...prev, ma_so_khoan: e.target.value }))}
+                  aria-label="Mã số khoán"
                 />
                 <input
                   className="field"
                   placeholder="Mã nhân viên"
                   value={drawForm.nhan_vien_id}
                   onChange={(e) => setDrawForm((prev) => ({ ...prev, nhan_vien_id: e.target.value }))}
+                  aria-label="Mã nhân viên"
                 />
                 <input
                   className="field"
                   placeholder="Họ tên"
                   value={drawForm.ho_ten}
                   onChange={(e) => setDrawForm((prev) => ({ ...prev, ho_ten: e.target.value }))}
+                  aria-label="Họ tên"
                 />
                 <input
                   className="field"
                   placeholder="Tổ"
                   value={drawForm.to_doi}
                   onChange={(e) => setDrawForm((prev) => ({ ...prev, to_doi: e.target.value }))}
+                  aria-label="Tổ"
                 />
                 <input
                   className="field"
                   type="number"
                   placeholder="Số mộ"
                   value={drawForm.so_mo}
+                  aria-label="Số mộ"
                   onChange={(e) => {
                     const num = Number(e.target.value);
                     setDrawForm((prev) => ({ ...prev, so_mo: Number.isNaN(num) ? 0 : num }));
@@ -1864,7 +1878,7 @@ export default function WebGisApp() {
 
               <p className="coords-preview">{ringToText(drawCoords)}</p>
 
-              <button className="upload-btn" disabled={saving} onClick={() => void createFromDraw()}>
+              <button className="upload-btn" type="button" disabled={saving} onClick={() => void createFromDraw()}>
                 {saving ? "Đang lưu..." : "Lưu khu vực"}
               </button>
             </>
@@ -1911,7 +1925,7 @@ export default function WebGisApp() {
           width: 100%;
           padding: 10px 12px;
           border-radius: 8px;
-          border: 1px solid #ddd;
+          border: 1px solid #cbd5e1;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
           font-size: 13px;
           outline: none;
@@ -1921,11 +1935,26 @@ export default function WebGisApp() {
         .date-input,
         .status-select {
           background: #fff;
-          border: 1px solid #ddd;
+          border: 1px solid #cbd5e1;
           border-radius: 8px;
           font-size: 13px;
           padding: 9px 10px;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-input:focus-visible,
+        .date-input:focus-visible,
+        .status-select:focus-visible,
+        .control-btn:focus-visible,
+        .search-item:focus-visible,
+        .legend-item:focus-visible,
+        .panel-close:focus-visible,
+        .status-btn:focus-visible,
+        .upload-btn:focus-visible,
+        .field:focus-visible,
+        a:focus-visible {
+          outline: 3px solid #2563eb;
+          outline-offset: 2px;
         }
 
         .search-results {
@@ -1996,7 +2025,7 @@ export default function WebGisApp() {
           border-radius: 8px;
           font-size: 13px;
           font-weight: 600;
-          color: #555;
+          color: #334155;
           box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
@@ -2132,7 +2161,7 @@ export default function WebGisApp() {
           gap: 8px;
           cursor: pointer;
           font-size: 12px;
-          color: #222;
+          color: #1e293b;
           text-align: left;
         }
 
@@ -2207,7 +2236,7 @@ export default function WebGisApp() {
         }
 
         .info-label {
-          color: #666;
+          color: #475569;
           font-weight: 500;
         }
 
@@ -2290,7 +2319,7 @@ export default function WebGisApp() {
         .coords-preview {
           margin-top: 10px;
           margin-bottom: 12px;
-          color: #666;
+          color: #475569;
           font-size: 12px;
           max-height: 90px;
           overflow: auto;
@@ -2298,6 +2327,21 @@ export default function WebGisApp() {
           border-radius: 6px;
           padding: 8px;
           font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          *,
+          *::before,
+          *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+          }
+
+          .control-btn:hover {
+            transform: none;
+          }
         }
 
         @media (min-width: 768px) {
